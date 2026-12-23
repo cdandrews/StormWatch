@@ -5,7 +5,14 @@ BUILD_DIR="$(mktemp -d /tmp/stormwatch-build.XXXXXX)"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 APP="$BUILD_DIR/StormWatch.app"
 mkdir -p "$APP/Contents/MacOS" .build/modulecache dist
-swiftc -module-cache-path "$PWD/.build/modulecache" -swift-version 5 -O -target "$(uname -m)-apple-macos13.0" Sources/Core.swift Sources/StormWatch.swift -o "$APP/Contents/MacOS/StormWatch"
+for ARCH in arm64 x86_64; do
+  echo "Compiling $ARCH..."
+  swiftc -module-cache-path "$PWD/.build/modulecache/$ARCH" -swift-version 5 -O -target "$ARCH-apple-macos13.0" Sources/Core.swift Sources/StormWatch.swift -o "$BUILD_DIR/StormWatch-$ARCH"
+done
+lipo -create "$BUILD_DIR/StormWatch-arm64" "$BUILD_DIR/StormWatch-x86_64" -output "$APP/Contents/MacOS/StormWatch"
+ARCHS="$(lipo -archs "$APP/Contents/MacOS/StormWatch")"
+[[ " $ARCHS " == *" arm64 "* && " $ARCHS " == *" x86_64 "* ]]
+echo "Verified architectures: $ARCHS"
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -25,5 +32,5 @@ PLIST
 xattr -cr "$APP"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
-ditto --norsrc --noextattr --noqtn -c -k --keepParent "$APP" "dist/StormWatch-macOS-$(uname -m).zip"
-echo "Built dist/StormWatch-macOS-$(uname -m).zip"
+ditto --norsrc --noextattr --noqtn -c -k --keepParent "$APP" "dist/StormWatch-macOS-universal.zip"
+echo "Built dist/StormWatch-macOS-universal.zip"

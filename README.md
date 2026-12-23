@@ -13,7 +13,7 @@ Requires macOS 13 or newer, Apple Swift and Xcode Command Line Tools. No depende
 ./scripts/build.sh
 ```
 
-The build creates a `dist/StormWatch-macOS-<architecture>.zip` archive containing the application for the Mac's architecture. Extract it first. It's locally ad-hoc signed, not notarized. Copy it into Applications on the Mac mini and launch it. On an Intel Mac, build there instead of using an Apple Silicon binary.
+The build creates a `dist/StormWatch-macOS-universal.zip` archive containing a universal application (Intel x86_64 and Apple Silicon arm64). Extract it first. It is locally ad-hoc signed, not notarized. Copy it into Applications on the Mac mini and launch it.
 
 ## Set up on the Mac mini
 
