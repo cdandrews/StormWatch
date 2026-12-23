@@ -256,7 +256,7 @@ struct Panel: View {
                 Text(model.paired ? "Paired" : "Not paired").font(.caption).foregroundStyle(model.paired ? .green : .secondary)
             }
             Text("Select rooms or individual lights").font(.subheadline.bold())
-            if model.targets.isEmpty { Text("Pair your bridge to load available lights and rooms.").font(.caption).foregroundStyle(.secondary) }
+            if model.targets.isEmpty { Text(model.paired ? "No lights loaded. Refresh lights and check bridge status." : "Pair your bridge to load available lights and rooms.").font(.caption).foregroundStyle(.secondary) }
             else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 7) {
@@ -266,7 +266,7 @@ struct Panel: View {
                             }.toggleStyle(.checkbox)
                         }
                     }.padding(6)
-                }.frame(maxHeight: 150)
+                }.frame(height: 150)
                 Text("Avoid selecting both a room and its individual lights.").font(.caption2).foregroundStyle(.secondary)
             }
             Toggle("Turn on lights before blinking", isOn: $model.wake)
